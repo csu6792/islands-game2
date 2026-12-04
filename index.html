@@ -5,7 +5,7 @@
 </style></head><body>
 <title>知識島探險家</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Fredoka:wght@500;600;700&family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
 /* Layout: 全螢幕 3D 島嶼地圖；上方品牌卡 + 清單，左下日夜切換，右下視角，島嶼名牌浮在島上 */
 :root{
@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* 清單面板 */
 #lsc{position:fixed;inset:0;z-index:8;display:none}
 #lsc.on{display:block}
-#lp{position:fixed;z-index:9;right:var(--gr);top:calc(14px + env(safe-area-inset-top,0px) + 66px);width:min(360px,calc(100% - var(--gl) - var(--gr)));max-height:calc(100% - 200px - env(safe-area-inset-top,0px));display:none;flex-direction:column;background:var(--panel);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow:hidden;touch-action:pan-y}
+#lp{position:fixed;z-index:9;right:var(--gr);top:calc(14px + env(safe-area-inset-top,0px) + 120px);width:min(360px,calc(100% - var(--gl) - var(--gr)));max-height:calc(100% - 254px - env(safe-area-inset-top,0px));display:none;flex-direction:column;background:var(--panel);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow:hidden;touch-action:pan-y}
 #lp.on{display:flex}
 .lh{padding:16px 18px 10px;display:flex;flex-direction:column;gap:10px}
 .lh h2{margin:0;font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}
@@ -220,6 +220,176 @@ textarea{height:110px;resize:vertical}
 @keyframes pdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pdDrop{0%{opacity:0;transform:translateY(-30px) scale(.4)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#podium .medal,#podium .who{animation:none;opacity:1}#podium .bar{animation:none;transform:none}#cdNum{animation:none}}
+
+/* 右上角按鈕群 + 商店 */
+.rt{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none}
+.rt .pill{justify-content:center}
+#shopOv{z-index:12}
+.wallet{display:inline-block;background:var(--seg-on);color:var(--seg-ink);border-radius:999px;padding:6px 16px;font-weight:900;font-size:17px;margin:4px 0 10px}
+.wallet b{font-family:var(--f-latin);font-size:20px}
+.shopItem{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;text-align:left}
+.shopItem .si{font-size:34px;line-height:1}
+.shopItem .sd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.shopItem .sd b{font-size:17px}
+.shopItem .sd small{font-size:13px;color:var(--muted);font-weight:700}
+.shopItem.col{flex-direction:column;align-items:stretch;gap:8px}
+.shopItem.col .hd{display:flex;align-items:center;gap:12px}
+.shopItem .btn{white-space:nowrap;flex:none}
+.shopItem .btn:disabled{opacity:.45;box-shadow:none}
+#shopBcIn{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+#shopMsg{text-align:center}
+/* 煙火署名 */
+.fwl{position:fixed;left:0;top:0;z-index:15;pointer-events:none;white-space:nowrap;background:var(--panel);color:var(--ink);border:2px solid var(--brand);border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;box-shadow:var(--shadow);opacity:0;will-change:transform,opacity}
+.fwl b{color:var(--brand)}
+/* 廣播紀錄：底部列中間的長條聊天框（時間顯示與視角按鈕之間） */
+#bclog{flex:1;min-width:0;align-self:flex-end;height:58px;pointer-events:auto;background:color-mix(in srgb,var(--panel) 40%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:22px;box-shadow:none;overflow:hidden;font-size:13px;display:flex}
+#bclist{list-style:none;margin:0;padding:6px 14px;width:100%;height:100%;overflow-y:auto;touch-action:pan-y}
+#bclist li{padding:1px 0;line-height:1.4;word-break:break-word;font-weight:700;text-shadow:0 0 3px var(--panel),0 0 6px var(--panel),0 1px 2px var(--panel)}
+#bclist li .t{color:var(--muted);font-family:var(--f-latin);font-size:11px;margin-right:6px}
+#bclist li b{color:var(--brand);font-weight:900}
+#bclist li.sys{color:var(--muted)}
+#bclist li.empty{color:var(--muted);font-weight:500}
+@media (max-width:700px){
+  #bot{flex-wrap:wrap}
+  #bclog{order:-1;flex:1 1 100%}
+  #online{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+/* 名牌火焰：三種火焰（烈焰 / 藍焰 / 紫焰），套在島上的名字名牌 */
+.plabel.flame{--f1:#fff3b0;--f2:#ff9a1a;--f3:#ff3d00;border:1.5px solid var(--f2);text-shadow:0 0 4px var(--f2);animation:flGlow .9s ease-in-out infinite alternate}
+.plabel.flame-2{--f1:#eafcff;--f2:#4fc3ff;--f3:#1e5bff}
+.plabel.flame-3{--f1:#ffeaff;--f2:#d36bff;--f3:#7a1fe0}
+.plabel.flame-4{--f1:#d9c2ff;--f2:#8a4dff;--f3:#1a0033}
+.plabel.flame-6{--f1:#ffd0c8;--f2:#ff2a2a;--f3:#a00000}
+.plabel.flame-5{--f1:#fff;--f2:#ff5ad2;--f3:#35d0ff;animation:flRb 3.6s linear infinite}
+@keyframes flRb{
+ 0%{border-color:#ff4d4d;box-shadow:0 0 6px #ff4d4d,0 0 16px #ff4d4d}
+ 17%{border-color:#ffb400;box-shadow:0 0 6px #ffb400,0 0 16px #ffb400}
+ 33%{border-color:#7dff4d;box-shadow:0 0 6px #7dff4d,0 0 16px #7dff4d}
+ 50%{border-color:#35d0ff;box-shadow:0 0 6px #35d0ff,0 0 16px #35d0ff}
+ 67%{border-color:#6a6bff;box-shadow:0 0 6px #6a6bff,0 0 16px #6a6bff}
+ 83%{border-color:#ff5ad2;box-shadow:0 0 6px #ff5ad2,0 0 16px #ff5ad2}
+ 100%{border-color:#ff4d4d;box-shadow:0 0 6px #ff4d4d,0 0 16px #ff4d4d}}
+.flc{position:absolute;pointer-events:none;z-index:-2}
+/* 名牌底色改畫在 ::before（在火焰之上、文字之下），火焰從名牌後方竄出，不會擋到名字 */
+.plabel.flame{background:transparent;isolation:isolate}
+.plabel.flame::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--panel);border-radius:8px}
+@keyframes flGlow{0%{box-shadow:0 0 4px var(--f2),0 0 10px var(--f3)}40%{box-shadow:0 0 8px var(--f2),0 0 18px var(--f3)}70%{box-shadow:0 0 5px var(--f2),0 0 13px var(--f3)}100%{box-shadow:0 0 9px var(--f2),0 0 24px var(--f3)}}
+.flGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;row-gap:72px;margin-top:72px}
+.flCell{display:flex;flex-direction:column;align-items:center;gap:12px}
+.flCell .plabel{position:relative;left:auto;top:auto;transform:none;font-size:13px;padding:4px 12px}
+.flCell .btn{width:100%;padding:8px 6px;font-size:14px;white-space:nowrap}
+.flCell .btn:disabled{opacity:.45;box-shadow:none}
+.flCell .btn.on{background:var(--ok);color:#fff}
+/* 遊戲風格滑鼠游標：卡通手套（一般 / 可點擊 / 拖曳握拳） */
+:root{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23e6dccb'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9e66'/%3E%3Cstop offset='1' stop-color='%23d4562e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%28.9 1.2%29' fill='%233b2a20' opacity='.28'%3E%3Crect x='8.5' y='24.2' width='15' height='6.3' rx='3.1' fill='%233b2a20'/%3E%3Cpath d='M8 15.2 C8 13.2 9.2 12.2 11 12.2 L21.5 12.2 C24 12.2 25.4 13.8 25.4 16.4 L25.4 20.6 C25.4 23.8 23.4 25.6 20.4 25.6 L12.6 25.6 C9.6 25.6 8 23.8 8 21 Z' fill='%233b2a20'/%3E%3Crect x='13.9' y='11.3' width='4.1' height='7.4' rx='2.05' fill='%233b2a20'/%3E%3Crect x='17.7' y='11.5' width='4.1' height='7.2' rx='2.05' fill='%233b2a20'/%3E%3Crect x='21.4' y='12.3' width='4' height='6.6' rx='2' fill='%233b2a20'/%3E%3Crect x='8.4' y='1.4' width='5.8' height='16.4' rx='2.9' fill='%233b2a20'/%3E%3Cpath d='M9.2 18.6 C6 17.6 3.9 19.2 4.3 21.2 C4.7 23.2 7.6 23.8 12.4 22.4' fill='%233b2a20'/%3E%3C/g%3E%3Cg stroke='%233b2a20' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='8.5' y='24.2' width='15' height='6.3' rx='3.1' fill='url%28%23c%29'/%3E%3Cpath d='M8 15.2 C8 13.2 9.2 12.2 11 12.2 L21.5 12.2 C24 12.2 25.4 13.8 25.4 16.4 L25.4 20.6 C25.4 23.8 23.4 25.6 20.4 25.6 L12.6 25.6 C9.6 25.6 8 23.8 8 21 Z' fill='url%28%23g%29'/%3E%3Crect x='13.9' y='11.3' width='4.1' height='7.4' rx='2.05' fill='url%28%23g%29'/%3E%3Crect x='17.7' y='11.5' width='4.1' height='7.2' rx='2.05' fill='url%28%23g%29'/%3E%3Crect x='21.4' y='12.3' width='4' height='6.6' rx='2' fill='url%28%23g%29'/%3E%3Crect x='8.4' y='1.4' width='5.8' height='16.4' rx='2.9' fill='url%28%23g%29'/%3E%3Cpath d='M9.2 18.6 C6 17.6 3.9 19.2 4.3 21.2 C4.7 23.2 7.6 23.8 12.4 22.4' fill='url%28%23g%29'/%3E%3Cpath d='M9.4 27.3 H22.6' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/g%3E%3Cpath d='M10.1 3.6 V9' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M9.3 10.6 H13.3' stroke='%233b2a20' stroke-width='.9' stroke-linecap='round' opacity='.35'/%3E%3C/svg%3E") 11 2,default;--cur-link:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c8'/%3E%3Cstop offset='1' stop-color='%23ffc94a'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9e66'/%3E%3Cstop offset='1' stop-color='%23d4562e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%28.9 1.2%29' fill='%233b2a20' opacity='.28'%3E%3Crect x='8.5' y='24.2' width='15' height='6.3' rx='3.1' fill='%233b2a20'/%3E%3Cpath d='M8 15.2 C8 13.2 9.2 12.2 11 12.2 L21.5 12.2 C24 12.2 25.4 13.8 25.4 16.4 L25.4 20.6 C25.4 23.8 23.4 25.6 20.4 25.6 L12.6 25.6 C9.6 25.6 8 23.8 8 21 Z' fill='%233b2a20'/%3E%3Crect x='13.9' y='11.3' width='4.1' height='7.4' rx='2.05' fill='%233b2a20'/%3E%3Crect x='17.7' y='11.5' width='4.1' height='7.2' rx='2.05' fill='%233b2a20'/%3E%3Crect x='21.4' y='12.3' width='4' height='6.6' rx='2' fill='%233b2a20'/%3E%3Crect x='8.4' y='1.4' width='5.8' height='16.4' rx='2.9' fill='%233b2a20'/%3E%3Cpath d='M9.2 18.6 C6 17.6 3.9 19.2 4.3 21.2 C4.7 23.2 7.6 23.8 12.4 22.4' fill='%233b2a20'/%3E%3C/g%3E%3Cg stroke='%233b2a20' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='8.5' y='24.2' width='15' height='6.3' rx='3.1' fill='url%28%23c%29'/%3E%3Cpath d='M8 15.2 C8 13.2 9.2 12.2 11 12.2 L21.5 12.2 C24 12.2 25.4 13.8 25.4 16.4 L25.4 20.6 C25.4 23.8 23.4 25.6 20.4 25.6 L12.6 25.6 C9.6 25.6 8 23.8 8 21 Z' fill='url%28%23g%29'/%3E%3Crect x='13.9' y='11.3' width='4.1' height='7.4' rx='2.05' fill='url%28%23g%29'/%3E%3Crect x='17.7' y='11.5' width='4.1' height='7.2' rx='2.05' fill='url%28%23g%29'/%3E%3Crect x='21.4' y='12.3' width='4' height='6.6' rx='2' fill='url%28%23g%29'/%3E%3Crect x='8.4' y='1.4' width='5.8' height='16.4' rx='2.9' fill='url%28%23g%29'/%3E%3Cpath d='M9.2 18.6 C6 17.6 3.9 19.2 4.3 21.2 C4.7 23.2 7.6 23.8 12.4 22.4' fill='url%28%23g%29'/%3E%3Cpath d='M9.4 27.3 H22.6' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/g%3E%3Cpath d='M10.1 3.6 V9' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M9.3 10.6 H13.3' stroke='%233b2a20' stroke-width='.9' stroke-linecap='round' opacity='.35'/%3E%3Cpath d='M26.4 1.6 L27.6 4.9 L30.9 6.1 L27.6 7.3 L26.4 10.6 L25.2 7.3 L21.9 6.1 L25.2 4.9 Z' fill='%23ffd84d' stroke='%233b2a20' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E") 11 2,pointer;--cur-grab:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23e6dccb'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9e66'/%3E%3Cstop offset='1' stop-color='%23d4562e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%28.9 1.2%29' fill='%233b2a20' opacity='.28'%3E%3Crect x='8.5' y='23.6' width='15' height='6.3' rx='3.1' fill='%233b2a20'/%3E%3Cpath d='M6.6 13.2 C6.6 10.8 8 9.8 10 9.8 L22.5 9.8 C24.8 9.8 26 11.2 26 13.6 L26 19.8 C26 23.2 23.8 25 20.6 25 L11.8 25 C8.6 25 6.6 23 6.6 19.8 Z' fill='%233b2a20'/%3E%3Crect x='7.6' y='7.6' width='4.6' height='7.6' rx='2.3' fill='%233b2a20'/%3E%3Crect x='12' y='7' width='4.6' height='8' rx='2.3' fill='%233b2a20'/%3E%3Crect x='16.4' y='7.2' width='4.6' height='7.8' rx='2.3' fill='%233b2a20'/%3E%3Crect x='20.8' y='8.2' width='4.4' height='7' rx='2.2' fill='%233b2a20'/%3E%3Cpath d='M6.8 16.6 C9.6 15.4 13.2 15.6 15.6 17.6 C14.4 19.4 10.6 19.8 7.2 19.4' fill='%233b2a20'/%3E%3C/g%3E%3Cg stroke='%233b2a20' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='8.5' y='23.6' width='15' height='6.3' rx='3.1' fill='url%28%23c%29'/%3E%3Cpath d='M6.6 13.2 C6.6 10.8 8 9.8 10 9.8 L22.5 9.8 C24.8 9.8 26 11.2 26 13.6 L26 19.8 C26 23.2 23.8 25 20.6 25 L11.8 25 C8.6 25 6.6 23 6.6 19.8 Z' fill='url%28%23g%29'/%3E%3Crect x='7.6' y='7.6' width='4.6' height='7.6' rx='2.3' fill='url%28%23g%29'/%3E%3Crect x='12' y='7' width='4.6' height='8' rx='2.3' fill='url%28%23g%29'/%3E%3Crect x='16.4' y='7.2' width='4.6' height='7.8' rx='2.3' fill='url%28%23g%29'/%3E%3Crect x='20.8' y='8.2' width='4.4' height='7' rx='2.2' fill='url%28%23g%29'/%3E%3Cpath d='M6.8 16.6 C9.6 15.4 13.2 15.6 15.6 17.6 C14.4 19.4 10.6 19.8 7.2 19.4' fill='url%28%23g%29'/%3E%3Cpath d='M9.4 26.7 H22.6' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") 16 16,grabbing}
+html,body,#c,.ov,.card{cursor:var(--cur)}
+body button,body .pill,body .btn,body .pl,body [role="button"],body [onclick],body .tabs button,body .lesson-pick button,body #ll li,body #ll li *,body select,body label[for],body summary{cursor:var(--cur-link)}
+body button:disabled,body .btn:disabled{cursor:var(--cur)}
+input[type="text"],input[type="password"],textarea{cursor:text}
+#c.hov{cursor:var(--cur-link)}
+#c.drag{cursor:var(--cur-grab)}
+/* 廣播沿用星星通知的滑入條，長文字自動換行 */
+#starToast .bcw{display:inline-block;white-space:normal;max-width:min(78vw,520px);text-align:center;line-height:1.35;vertical-align:middle}
+#starToast:has(.bcw){border-radius:24px}
+/* ================= 遊戲化 UI 皮膚：粗描邊、厚底立體按鈕、按下會壓下去 ================= */
+:root{--edge:#4a3326;--edge2:#8a3a1c;--btnA:#ff9a5c;--btnB:#e2663a;--altA:#fffaf0;--altB:#efe0c4;--gold:#ffd84d;
+  --f-body:"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--f-latin:"Fredoka","Chiron GoRound TC",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--edge:#141a30;--edge2:#7a2c12;--altA:#3a4466;--altB:#2c3452}}
+:root[data-theme="dark"]{--edge:#141a30;--edge2:#7a2c12;--altA:#3a4466;--altB:#2c3452}
+/* 面板 */
+.brand,.clk,.seg,#online,#raceHud,#raceBoard,#hint span,#starToast,.wallet{border:3px solid var(--edge)!important;box-shadow:0 4px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.45)!important}
+.brand{border-radius:24px}
+.brand h1{color:#ff8a4c;text-shadow:-2px -2px 0 var(--edge),2px -2px 0 var(--edge),-2px 2px 0 var(--edge),2px 2px 0 var(--edge),0 5px 0 var(--edge);letter-spacing:.06em}
+.sub b{color:var(--ink);font-size:clamp(16px,4.6vw,21px)}
+.sub small{font-family:var(--f-latin);font-weight:700;letter-spacing:.22em}
+.home{border-left:3px dotted var(--line)}
+.clk .t{font-family:var(--f-latin);font-weight:700}
+/* 卡片：像遊戲對話框，外框 + 內圈描線 */
+.card{border:4px solid var(--edge);border-radius:30px;box-shadow:0 8px 0 var(--edge),inset 0 0 0 4px var(--panel),inset 0 0 0 6.5px var(--line)!important;padding:26px 24px}
+.card h2{color:var(--brand);font-size:24px;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+#login .card h2{font-size:30px;color:#ff8a4c;text-shadow:-2px -2px 0 var(--edge),2px -2px 0 var(--edge),-2px 2px 0 var(--edge),2px 2px 0 var(--edge),0 4px 0 var(--edge);letter-spacing:.06em;margin-bottom:12px}
+.card p{font-weight:700}
+.chip{border:2.5px solid var(--edge);box-shadow:0 3px 0 var(--edge);border-radius:999px;padding:4px 14px;font-family:var(--f-latin);font-weight:700}
+/* 主按鈕：橘色糖果按鈕 */
+.btn{position:relative;font-family:var(--f-body);font-weight:900;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,var(--btnA),var(--btnB));border:3px solid var(--edge);border-radius:999px;padding:11px 22px;
+  box-shadow:0 5px 0 var(--edge),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12);text-shadow:0 2px 0 var(--edge2);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 6px 0 var(--edge),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--edge),inset 0 3px 0 rgba(255,255,255,.3)}
+.btn.alt{color:var(--ink);background:linear-gradient(180deg,var(--altA),var(--altB));border:3px solid var(--edge);padding:11px 22px;text-shadow:none;box-shadow:0 5px 0 var(--edge),inset 0 3px 0 rgba(255,255,255,.5)}
+.btn:disabled{filter:grayscale(.85) brightness(.95);opacity:.65}
+.ai-box .btn.copy{padding:6px 14px;font-size:13px;border-width:2.5px;box-shadow:0 3px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.4)}
+.ai-box .btn.copy:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.ai-box .btn.copy.ok,.flCell .btn.on{background:linear-gradient(180deg,#5fd896,#22a05e)}
+.ai-box{border:3px dashed var(--teal);border-radius:20px}
+.ai-box .ai-link{border:2.5px solid var(--edge);color:var(--ink);background:linear-gradient(180deg,#bdf0f8,#7fd3e2);box-shadow:0 3px 0 var(--edge)}
+.ai-box .ai-link:hover{background:linear-gradient(180deg,#d4f7fc,#95dde9);color:var(--edge)}
+.ai-box .ai-link:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+/* 膠囊鈕（清單、商店、我的星星） */
+.pill{border:3px solid var(--edge);background:linear-gradient(180deg,var(--altA),var(--altB));color:var(--ink);font-weight:900;box-shadow:0 4px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.55);transition:transform .08s,box-shadow .08s}
+.pill:hover{transform:translateY(-1px)}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.pill[aria-expanded="true"]{background:linear-gradient(180deg,var(--btnA),var(--btnB));color:#fff;text-shadow:0 2px 0 var(--edge2)}
+.pill.fav{background:linear-gradient(180deg,#fff3b8,var(--gold));color:var(--edge)}
+.pill.fav #st{font-family:var(--f-latin);font-size:20px}
+/* 視角按鈕群 */
+.seg{padding:5px;gap:4px}
+.seg button{border:2.5px solid transparent;transition:transform .08s}
+.seg button:active{transform:translateY(2px)}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#7fd8e6,#3aa5b8);color:#fff;border-color:var(--edge);box-shadow:0 3px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.4)}
+/* 分頁 / 時長選擇 */
+.tabs button{border:2.5px solid var(--edge);background:linear-gradient(180deg,var(--altA),var(--altB));font-weight:900;box-shadow:0 3px 0 var(--edge);transition:transform .08s}
+.tabs button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,var(--btnA),var(--btnB));border-color:var(--edge);color:#fff;text-shadow:0 2px 0 var(--edge2)}
+/* 答題選項：大方塊 + 圓形字母徽章 */
+.opt{border:3px solid var(--edge);border-radius:20px;background:linear-gradient(180deg,var(--altA),var(--altB));box-shadow:0 4px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.55);font-weight:900;transition:transform .08s,box-shadow .08s}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.55)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.opt .k{border-radius:50%;border:2.5px solid var(--edge);background:linear-gradient(180deg,#fff3b8,var(--gold));color:var(--edge);font-weight:700;width:32px;height:32px}
+.opt.ok{background:linear-gradient(180deg,#6fe0a2,#22a05e);border-color:var(--edge);text-shadow:0 2px 0 #116a3a}
+.opt.bad{background:linear-gradient(180deg,#ff7b7f,#d63a40);border-color:var(--edge);text-shadow:0 2px 0 #7a1418}
+.opt.ok .k,.opt.bad .k{background:#fff;color:var(--edge);text-shadow:none}
+.prog,.bar{border:2.5px solid var(--edge);height:14px;background:var(--line)}
+.prog i,.bar i{background:repeating-linear-gradient(-45deg,var(--btnA) 0 8px,var(--btnB) 8px 16px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+/* 輸入框 */
+#login input[type=text],textarea,#shopBcIn,#rcPwd,#rjCode{border:3px solid var(--edge)!important;background:var(--altA)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.08)}
+/* 選主題、島嶼清單 */
+.lesson-pick button{border:3px solid var(--edge);background:linear-gradient(180deg,var(--altA),var(--altB));box-shadow:0 4px 0 var(--edge);transition:transform .08s}
+.lesson-pick button:hover{transform:translateY(-1px)}
+.lesson-pick button[aria-selected="true"]{background:linear-gradient(180deg,#fff3b8,var(--gold));border-color:var(--edge)}
+#lp{border:4px solid var(--edge);box-shadow:0 7px 0 var(--edge)}
+#ll button{border:2.5px solid transparent}
+#ll button:hover{background:var(--altB);border-color:var(--edge)}
+#ll b,.pl b{border:2px solid var(--edge);font-family:var(--f-latin);font-weight:700}
+/* 島嶼名牌 */
+.pl{border:3px solid var(--edge);box-shadow:0 4px 0 var(--edge)}
+.pl::after{border-top-color:var(--edge);bottom:-9px;border-width:7px;margin-left:-7px}
+.guide{border:3px solid var(--edge);box-shadow:0 3px 0 var(--edge)}
+.plabel{border:2px solid var(--edge);box-shadow:0 2px 0 var(--edge)}
+/* 商店 */
+.shopItem{border:3px solid var(--edge);border-radius:22px;background:linear-gradient(180deg,var(--altA),var(--altB));box-shadow:0 4px 0 var(--edge)}
+.wallet{background:linear-gradient(180deg,#fff3b8,var(--gold));color:var(--edge)}
+.flCell .btn{padding:8px 6px}
+/* 排名、倒數 */
+#cdNum{font-family:var(--f-latin);color:#fff;-webkit-text-stroke:6px var(--edge);paint-order:stroke fill;text-shadow:0 10px 0 var(--edge),0 0 40px rgba(255,200,100,.7)}
+#cdNum.go{color:var(--gold)}
+#cdSub{-webkit-text-stroke:4px var(--edge);paint-order:stroke fill;font-size:22px}
+#podium .bar{border:3px solid var(--edge);border-bottom:0;height:auto}
+#podium .p1 .bar{height:110px}#podium .p2 .bar{height:80px}#podium .p3 .bar{height:56px}
+.msg{font-weight:900}
+/* 遊戲風格捲軸（商店、對話卡、清單、廣播紀錄等所有可捲動區塊） */
+::-webkit-scrollbar{width:22px;height:22px}
+::-webkit-scrollbar-track{background:var(--line);background-clip:padding-box;border:3px solid transparent;border-radius:999px;box-shadow:inset 0 0 0 2.5px var(--edge),inset 0 4px 0 2px rgba(0,0,0,.12);margin:24px 0}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ffc497,var(--btnA) 45%,var(--btnB));background-clip:padding-box;border:3px solid transparent;border-radius:999px;box-shadow:inset 0 0 0 2.5px var(--edge),inset 4px 0 0 2px rgba(255,255,255,.4),inset 0 -4px 0 2px rgba(0,0,0,.12);min-height:52px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#ffd2ad,#ffab72 45%,#ef7446);background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(90deg,#f39a68,var(--btnB));background-clip:padding-box}
+::-webkit-scrollbar-corner,::-webkit-scrollbar-button{display:none;background:transparent}
+/* 廣播紀錄是半透明細長條：捲軸改小一點 */
+#bclist::-webkit-scrollbar{width:16px}
+#bclist::-webkit-scrollbar-track{margin:6px 0;border-width:3px;background-color:color-mix(in srgb,var(--line) 75%,transparent)}
+#bclist::-webkit-scrollbar-thumb{border-width:3px;min-height:26px}
+#ll::-webkit-scrollbar-track,.lesson-pick::-webkit-scrollbar-track,#online ul::-webkit-scrollbar-track,#rlPlayers::-webkit-scrollbar-track{margin:4px 0}
+/* Firefox 沒有 ::-webkit-scrollbar，改用顏色設定 */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--btnB) var(--line)}}
 </style>
 
 <canvas id="c"></canvas>
@@ -232,9 +402,12 @@ textarea{height:110px;resize:vertical}
       <div class="sub"><b>探險家</b><small>ISLAND QUEST</small></div>
 
     </div>
+    <div class="rt">
     <button class="pill" id="lbtn" aria-expanded="false" aria-controls="lp">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>清單
     </button>
+    <button class="pill" id="shopBtn" aria-haspopup="dialog" aria-controls="shopOv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 8h13.6l-1 12H6.2L5.2 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>商店</button>
+    </div>
   </div>
   <button class="pill fav" id="fav">我的星星　（<span id="st">0</span>）</button>
 </div>
@@ -243,6 +416,7 @@ textarea{height:110px;resize:vertical}
 
 <div id="bot">
   <div class="clk" id="clk" role="status" aria-label="遊戲時間"><span class="ic" id="clkI">🌅</span><span class="p" id="clkP">清晨</span><span class="t" id="clkT">07:00</span></div>
+  <div id="bclog" aria-label="廣播紀錄"><ul id="bclist" role="log" aria-live="polite"><li class="empty">廣播紀錄：還沒有廣播</li></ul></div>
   <div class="seg" role="group" aria-label="視角">
     <button id="auto" aria-pressed="true" aria-label="自動環繞" title="自動環繞"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.8" r="1.8"/><path d="M12 8.5v6M12 14.5 9 21M12 14.5 15 21M7.5 11.5l4.5-3 4.5 3.5"/></svg></button>
     <button id="mus" aria-pressed="true" aria-label="背景音樂" title="背景音樂"><span style="font-size:22px;line-height:1" id="musI">🎵</span></button>
@@ -297,7 +471,7 @@ textarea{height:110px;resize:vertical}
 </div>
 
 <div id="raceHud" hidden style="position:fixed;top:calc(90px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:7;background:var(--panel);border-radius:999px;padding:8px 18px;box-shadow:var(--shadow);font-weight:900;font-size:16px;pointer-events:none">
-  ⏱ <span id="raceTime">--:--</span>　🏆 <span id="raceScore">0</span> 分
+  ⏱ <span id="raceTime">--:--</span>　🏆 <span id="raceScore">0</span> 分　點數 <span id="raceWallet">0</span>
 </div>
 
 <div id="raceBoard" hidden></div>
@@ -324,6 +498,7 @@ textarea{height:110px;resize:vertical}
     <button type="button" data-sec="180" aria-selected="true">3 分</button>
     <button type="button" data-sec="300">5 分</button>
     <button type="button" data-sec="600">10 分</button>
+    <button type="button" data-sec="1800">30 分</button>
   </div>
   <p style="font-size:14px;margin:10px 0 4px;font-weight:700">老師密碼</p>
   <input type="password" id="rcPwd" autocomplete="off" placeholder="請輸入密碼" style="width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);margin-bottom:8px">
@@ -366,6 +541,35 @@ textarea{height:110px;resize:vertical}
     <button class="btn" id="rkExport">匯出成績 CSV</button>
     <button class="btn alt" id="rkOk">回到大廳</button>
   </div>
+</div></div>
+
+<div class="ov" id="shopOv" role="dialog" aria-modal="true" aria-label="島嶼商店"><div class="card">
+  <h2>島嶼商店</h2>
+  <p style="font-size:15px;margin:4px 0">比賽拿到的分數會存進商店點數，可以在這裡購買道具。花掉點數<b>不會影響</b>對戰排名喔！</p>
+  <div class="wallet">商店點數　<b id="shopWallet">0</b></div>
+  <div class="shopItem">
+    <div class="sd"><b>煙火</b><small>在島嶼天空放煙火，大家都看得到是誰放的</small></div>
+    <button class="btn" id="shopFw"></button>
+  </div>
+  <div class="shopItem col">
+    <div class="hd">
+      <div class="sd"><b>廣播</b><small>輸入想說的話，全體探險家都會看到（準備中）</small></div>
+      <button class="btn" id="shopBc"></button></div>
+    <input type="text" id="shopBcIn" maxlength="40" placeholder="想對大家說什麼？（最多 40 字）" autocomplete="off" aria-label="廣播內容">
+  </div>
+  <div class="shopItem col">
+    <div class="hd"><div class="sd"><b>名牌火焰</b><small>讓島上自己的名字名牌燃起火焰，所有人都看得到。越稀有越貴</small></div></div>
+    <div class="flGrid">
+      <div class="flCell"><div class="plabel flame flame-4">黑焰</div><button class="btn" data-fl="4"></button></div>
+      <div class="flCell"><div class="plabel flame flame-5">彩焰</div><button class="btn" data-fl="5"></button></div>
+      <div class="flCell"><div class="plabel flame flame-1">烈焰</div><button class="btn" data-fl="1"></button></div>
+      <div class="flCell"><div class="plabel flame flame-3">紫焰</div><button class="btn" data-fl="3"></button></div>
+      <div class="flCell"><div class="plabel flame flame-6">紅焰</div><button class="btn" data-fl="6"></button></div>
+      <div class="flCell"><div class="plabel flame flame-2">藍焰</div><button class="btn" data-fl="2"></button></div>
+    </div>
+  </div>
+  <div class="msg" id="shopMsg" role="status"></div>
+  <div class="row" style="justify-content:center;margin-top:4px"><button class="btn alt" id="shopClose">關閉</button></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1285,6 +1489,7 @@ function handleEventMsg(topic,payload){
   if(topic!==EVENT_TOPIC)return;
   try{
     const data=JSON.parse(payload.toString());
+    if(data&&(data.type==='firework'||data.type==='broadcast')){shopRemote(data);return}
     if(!data||data.type!=='star')return;
     if(!raceRunning())return; // 只在競賽模式顯示星星廣播
     // 自己發的也顯示（本機已在 finish 呼叫一次，這裡跳過避免重複）
@@ -1348,7 +1553,8 @@ function ensurePeerAvatar(id,name,colorIdx,island){
     av.g.position.set(Math.cos(ang)*rad,y,Math.sin(ang)*rad);
     av.island=island;
   }
-  av.label.textContent=name+(id===myId?' ★':'');
+  {const tx=name+(id===myId?' ★':'');if(av.label._tn)av.label._tn.nodeValue=tx;else{av.label.textContent=tx;av.label._tn=av.label.firstChild}}
+  fxApply(av.label,id);
 }
 
 function removePeerAvatar(id){
@@ -1360,7 +1566,7 @@ function removePeerAvatar(id){
 
 function publishPresence(){
   if(!mqttClient||!mqttClient.connected)return;
-  const payload=JSON.stringify({id:myId,name:myName,color:myColor,island:myIsland,ts:Date.now()});
+  const payload=JSON.stringify({id:myId,name:myName,color:myColor,island:myIsland,fx:myFlame,ts:Date.now()});
   mqttClient.publish(MP_TOPIC+'/'+myId,payload,{qos:0,retain:true});
 }
 
@@ -1386,6 +1592,7 @@ function handlePeerMsg(topic,payload){
     }
     const isl=(typeof data.island==='number')?data.island:-1;
     peers.set(data.id,{name:data.name||'探險家',color:data.color|0,island:isl,last:Date.now()});
+    peerFx.set(data.id,data.fx|0);
     ensurePeerAvatar(data.id,data.name,data.color|0,isl);
     scheduleOnlineList();
   }catch(e){}
@@ -1820,6 +2027,7 @@ function raceQCorrect(island,q){
   r.done=true;
   const pts=raceQPts(r.wrong);
   raceScore+=pts;
+  walletAdd(pts); // 同步累積到商店點數（花費不影響排名分數）
   raceIslandPts[island]=(raceIslandPts[island]||0)+pts;
   raceScoreAt=srvNow();
   publishRaceScore();
@@ -2062,6 +2270,296 @@ async function boot(){
   if(!Array.isArray(stars)||stars.length!==lesson.chapters.length)stars=lesson.chapters.map(()=>false);
   build();requestAnimationFrame(loop);
 }
+/* ---------- 商店：用比賽分數換煙火 / 廣播 ---------- */
+const SHOP_FW_PRICE=20,SHOP_BC_PRICE=30,SHOP_BC_MAX=40,WALLET_KEY='isl_wallet';
+const SHOP_BC_OPEN=false; // 廣播購買暫時關閉；改成 true 即可重新開放
+let wallet=0;
+try{wallet=Math.max(0,parseInt(localStorage.getItem(WALLET_KEY)||'0',10)||0)}catch(e){}
+const FLAME_PRICE={1:60,2:30,3:50,4:120,5:90,6:40},FLAME_NAMES=['','烈焰','藍焰','紫焰','黑焰','彩焰','紅焰'],FLAME_MAX=6;
+let flameOwned=[],myFlame=0;
+try{flameOwned=(JSON.parse(localStorage.getItem('isl_flames')||'[]')||[]).filter(n=>n>=1&&n<=FLAME_MAX);myFlame=parseInt(localStorage.getItem('isl_flame_on')||'0',10)||0;if(flameOwned.indexOf(myFlame)<0)myFlame=0}catch(e){}
+const peerFx=new Map(); // 其他玩家的名牌火焰
+function flameSave(){try{localStorage.setItem('isl_flames',JSON.stringify(flameOwned));localStorage.setItem('isl_flame_on',String(myFlame))}catch(e){}}
+function fxApply(label,id){const f=id===myId?myFlame:(peerFx.get(id)|0),ok=f>=1&&f<=FLAME_MAX;label.className='plabel'+(ok?' flame flame-'+f:'');if(ok)flameAttach(label,f);else flameDetach(label)}
+function fxRefreshSelf(){const av=peerAvatars.get(myId);if(av)fxApply(av.label,myId)}
+function flameRender(){document.querySelectorAll('.flGrid button[data-fl]').forEach(b=>{
+  const n=+b.dataset.fl,own=flameOwned.indexOf(n)>=0,on=myFlame===n;
+  b.textContent=on?'使用中':own?'使用':'購買　'+FLAME_PRICE[n]+' 分';
+  b.classList.toggle('on',on);b.disabled=!own&&wallet<FLAME_PRICE[n]})}
+/* ---------- 名牌火焰：canvas 粒子火焰（上升、收窄、顏色漸變、飛散火星） ---------- */
+const FLAME_RAMPS={
+  1:[[255,246,200],[255,190,60],[240,90,15],[150,25,5]],
+  2:[[240,252,255],[140,215,255],[45,110,255],[15,40,150]],
+  3:[[255,240,255],[225,140,255],[140,50,235],[60,15,120]],
+  4:[[40,25,55],[18,10,28],[6,4,10],[0,0,0]],            // 黑焰本體（暗色）
+  6:[[255,225,215],[255,95,75],[225,25,25],[110,5,5]],
+  g4:[[200,120,255],[120,40,210],[60,10,120],[20,0,40]]}; // 黑焰的紫色邊緣光
+const FLAME_K=16,FLAME_HUES=12,flameSprites={},flameReg=new Map();let flameRAF=0,flameLast=0;
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[Math.round(255*f(0)),Math.round(255*f(8)),Math.round(255*f(4))]}
+function flameRampFor(key){
+  if(typeof key==='string'&&key[0]==='r'){const h=(+key.slice(1))*360/FLAME_HUES;return[[255,255,255],hsl2rgb(h,100,68),hsl2rgb(h,100,52),hsl2rgb(h,90,26)]}
+  return FLAME_RAMPS[key]}
+function flameRamp(r,t){const x=t*(r.length-1),i=Math.min(r.length-2,Math.floor(x)),u=x-i;return r[i].map((v,j)=>Math.round(v+(r[i+1][j]-v)*u))}
+function flameSpr(key){
+  if(flameSprites[key])return flameSprites[key];
+  const arr=[],ramp=flameRampFor(key);
+  for(let k=0;k<FLAME_K;k++){
+    const c=flameRamp(ramp,k/(FLAME_K-1)),cv=document.createElement('canvas');cv.width=cv.height=48;
+    const g=cv.getContext('2d'),gr=g.createRadialGradient(24,24,0,24,24,24),rgb=c.join(',');
+    gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.4,'rgba('+rgb+',.65)');gr.addColorStop(1,'rgba('+rgb+',0)');
+    g.fillStyle=gr;g.fillRect(0,0,48,48);arr.push(cv)}
+  return flameSprites[key]=arr}
+function flameAttach(label,type){
+  let st=flameReg.get(label);
+  if(!st){const cv=document.createElement('canvas');cv.className='flc';label.appendChild(cv);
+    st={cv,cx:cv.getContext('2d'),parts:[],type,w:0,dpr:0,acc:0,hueT:0};flameReg.set(label,st)}
+  if(st.type!==type){st.type=type;st.parts.length=0}
+  if(!flameRAF)flameRAF=requestAnimationFrame(flameTick)}
+function flameDetach(label){const st=flameReg.get(label);if(!st)return;st.cv.remove();flameReg.delete(label)}
+let flameQ=1; // 依實際畫面流暢度自動調整的品質係數（0.25 ~ 1）
+function flameTick(ts){
+  flameRAF=0;if(!flameReg.size)return;
+  const dt=Math.min(.05,(ts-flameLast)/1000||.016);flameLast=ts;
+  if(!document.hidden){
+    if(dt>.03)flameQ=Math.max(.25,flameQ-.04);else if(dt<.021)flameQ=Math.min(1,flameQ+.01);
+    const act=[];
+    flameReg.forEach((st,label)=>{
+      if(!label.isConnected){flameReg.delete(label);return}
+      if(!label.offsetWidth)return; // 隱藏中（商店沒開、或名牌在鏡頭後方）
+      const r=label.getBoundingClientRect();
+      if(r.right<-40||r.left>innerWidth+40||r.bottom<-10||r.top>innerHeight+90)return; // 畫面外不繪製
+      act.push([label,st])});
+    // 同時燃燒的名牌越多，每個火焰的粒子越少
+    const q=flameQ*Math.min(1,Math.max(.3,1.25-act.length*.12));
+    for(const a of act)flameStep(a[0],a[1],dt,q)}
+  flameRAF=requestAnimationFrame(flameTick)}
+function flameStep(label,st,dt,q){
+  const lw=label.offsetWidth,lh=label.offsetHeight;
+  const PAD=26,H=86,W=lw+PAD*2,HC=H+lh+6,dpr=Math.min(2,window.devicePixelRatio||1),mid=PAD+lw/2,type=st.type;
+  if(st.w!==W||st.hc!==HC||st.dpr!==dpr){st.w=W;st.hc=HC;st.dpr=dpr;const c=st.cv;c.width=W*dpr;c.height=HC*dpr;c.style.width=W+'px';c.style.height=HC+'px';c.style.left=-PAD+'px';c.style.top=-H+'px'}
+  const cx=st.cx,P=st.parts,sc=Math.min(1.3,Math.max(.85,lw/72)),cap=Math.floor(340*q)+40;
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,HC);
+  const span=lw+14;
+  st.hueT+=dt*.3;st.acc+=dt*(span*5.2+lh*6)*q;
+  while(P.length>cap)P.shift();
+  while(st.acc>=1&&P.length<cap){
+    st.acc--;
+    // 火焰從名牌的底部、左右兩側、上緣同時竄出（畫在名牌後面，名字不會被擋住）
+    const r=Math.random(),spark=Math.random()<.06;let x,y,vx,vy,side=0,edge,life;
+    if(r<.4){ // 底部：整排往上
+      const u=Math.random();edge=Math.abs(u*2-1);x=PAD-8+u*(span+2);y=H+lh-3;
+      vx=(Math.random()-.5)*14;vy=-((62+Math.random()*34)*(1-edge*.3));life=(.72+Math.random()*.4)*(1-edge*.25)}
+    else if(r<.72){ // 左右兩側：先往外探再往上捲
+      side=Math.random()<.5?-1:1;edge=.35;x=side<0?PAD-3+Math.random()*4:PAD+lw-1+Math.random()*4;y=H+2+Math.random()*(lh-2);
+      vx=side*(16+Math.random()*18);vy=-(38+Math.random()*30);life=.6+Math.random()*.35}
+    else{ // 上緣：補滿頂端的火舌
+      const u=Math.random();edge=Math.abs(u*2-1)*.5;x=PAD+2+u*(lw-4);y=H+3;
+      vx=(Math.random()-.5)*18;vy=-(55+Math.random()*40);life=.55+Math.random()*.4}
+    if(spark){vy=-(95+Math.random()*50);life=1+Math.random()*.6}
+    const hx=Math.min(1,Math.max(0,(x-PAD)/lw)),base=type===5?'r'+Math.floor(((hx*.9+st.hueT)%1)*FLAME_HUES):type;
+    P.push({x,y,vx,vy,side,life,age:0,
+      size:spark?1.4+Math.random()*1.4:(7+Math.random()*6)*sc*(1-edge*.3),seed:Math.random()*10,spark,
+      key:(spark&&type===4)?'g4':base,t:0,sz:0,ix:0})}
+  st.acc=Math.min(st.acc,6);
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i];p.age+=dt;
+    if(p.age>=p.life){P.splice(i,1);continue}
+    const t=p.age/p.life;p.t=t;
+    p.vx+=(Math.sin(t*9+p.seed)*34+(mid-p.x)*(p.spark?.4:p.side?.5:1.1))*dt; // 搖擺 + 往中央收窄（收窄較緩，頂端較寬）
+    if(p.side&&!p.spark)p.vy-=26*dt; // 側邊火苗先往外探，再加速向上竄
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=1-.35*dt;
+    p.sz=p.spark?p.size:p.size*(1-t*.82)+1;
+    p.ix=p.spark?Math.min(FLAME_K-1,1+Math.floor(t*3)):Math.min(FLAME_K-1,Math.floor(t*FLAME_K))}
+  if(type===4){
+    // 黑焰：先畫紫色邊緣光（疊加），再用不透明的黑色粒子蓋上去
+    const gl=flameSpr('g4'),bk=flameSpr(4);
+    cx.globalCompositeOperation='lighter';
+    for(const p of P){cx.globalAlpha=(1-p.t)*(p.spark?.9:.3);const s2=p.sz*(p.spark?1:1.5),sp=p.spark?gl[p.ix]:gl[Math.min(FLAME_K-1,Math.floor(p.t*FLAME_K*.7))];
+      cx.drawImage(sp,p.x-s2,p.y-s2,s2*2,s2*2)}
+    cx.globalCompositeOperation='source-over';
+    for(const p of P){if(p.spark)continue;cx.globalAlpha=Math.min(1,(1-p.t)*1.6)*.92;cx.drawImage(bk[p.ix],p.x-p.sz,p.y-p.sz,p.sz*2,p.sz*2)}
+  }else{
+    cx.globalCompositeOperation='lighter';
+    for(const p of P){cx.globalAlpha=Math.min(1,(1-p.t)*1.25)*(p.spark?.95:.85);cx.drawImage(flameSpr(p.key)[p.ix],p.x-p.sz,p.y-p.sz,p.sz*2,p.sz*2)}
+  }
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+document.querySelectorAll('.flCell').forEach(c=>flameAttach(c.querySelector('.plabel'),+c.querySelector('button').dataset.fl));
+function walletRender(){
+  $('#shopWallet').textContent=wallet;$('#raceWallet').textContent=wallet;
+  $('#shopFw').textContent='購買　'+SHOP_FW_PRICE+' 分';$('#shopBc').textContent=SHOP_BC_OPEN?'廣播　'+SHOP_BC_PRICE+' 分':'準備中';$('#shopBcIn').disabled=!SHOP_BC_OPEN;
+  $('#shopFw').disabled=wallet<SHOP_FW_PRICE;$('#shopBc').disabled=!SHOP_BC_OPEN||wallet<SHOP_BC_PRICE;flameRender()}
+function walletSet(v){wallet=Math.max(0,v|0);try{localStorage.setItem(WALLET_KEY,String(wallet))}catch(e){}walletRender()}
+function walletAdd(n){walletSet(wallet+n)}
+walletRender();
+function shopMsg(t,bad){const m=$('#shopMsg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)'}
+function shopOnline(){return !!(mqttClient&&mqttClient.connected&&myName)}
+function shopOpen(){walletRender();shopMsg('');$('#shopOv').classList.add('on')}
+function shopClose(){$('#shopOv').classList.remove('on')}
+$('#shopBtn').onclick=shopOpen;
+$('#shopClose').onclick=shopClose;
+$('#shopOv').addEventListener('pointerdown',e=>{if(e.target.id==='shopOv')shopClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')shopClose()});
+function shopPub(obj){try{mqttClient.publish(EVENT_TOPIC,JSON.stringify(Object.assign({id:myId,name:myName,ts:Date.now()},obj)),{qos:0,retain:false})}catch(e){}}
+$('#shopFw').onclick=()=>{
+  if(!shopOnline()){shopMsg('還沒連上線，請稍後再試',1);return}
+  if(wallet<SHOP_FW_PRICE){shopMsg('點數不夠喔，再去答題賺分吧！',1);return}
+  walletAdd(-SHOP_FW_PRICE);shopPub({type:'firework'});fwShow(myName);shopClose()};
+function doBroadcast(){
+  if(!SHOP_BC_OPEN){shopMsg('廣播功能準備中',1);return}
+  const t=$('#shopBcIn').value.trim().slice(0,SHOP_BC_MAX);
+  if(!shopOnline()){shopMsg('還沒連上線，請稍後再試',1);return}
+  if(!t){shopMsg('請先輸入想說的話',1);return}
+  if(wallet<SHOP_BC_PRICE){shopMsg('點數不夠喔，再去答題賺分吧！',1);return}
+  walletAdd(-SHOP_BC_PRICE);shopPub({type:'broadcast',text:t});bcShow(myName,t);
+  $('#shopBcIn').value='';shopClose()}
+$('#shopBc').onclick=doBroadcast;
+$('#shopBcIn').addEventListener('keydown',e=>{if(e.key==='Enter')doBroadcast()});
+document.querySelector('.flGrid').onclick=e=>{
+  const b=e.target.closest('button[data-fl]');if(!b||b.disabled)return;const n=+b.dataset.fl;
+  if(flameOwned.indexOf(n)<0){
+    if(wallet<FLAME_PRICE[n]){shopMsg('點數不夠喔，再去答題賺分吧！',1);return}
+    walletAdd(-FLAME_PRICE[n]);flameOwned.push(n);myFlame=n;shopMsg('已購買並裝備「'+FLAME_NAMES[n]+'」')
+  }else{myFlame=(myFlame===n?0:n);shopMsg(myFlame?'已裝備「'+FLAME_NAMES[n]+'」':'已取消火焰')}
+  flameSave();flameRender();fxRefreshSelf();publishPresence()};
+// 收到別人的煙火 / 廣播（自己的已在本機顯示）
+function shopRemote(d){
+  if(!d||d.id===myId)return;
+  const nm=String(d.name||'探險家').slice(0,12);
+  if(d.type==='firework')fwShow(nm);
+  else if(d.type==='broadcast'&&typeof d.text==='string')bcShow(nm,d.text.slice(0,SHOP_BC_MAX))}
+
+/* 廣播紀錄 */
+function logAdd(kind,name,text){
+  const ul=$('#bclist');if(!ul)return;
+  const e=ul.querySelector('.empty');if(e)e.remove();
+  const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const li=document.createElement('li');if(kind==='sys')li.className='sys';
+  const t=document.createElement('span');t.className='t';t.textContent=hh;li.appendChild(t);
+  const b=document.createElement('b');b.textContent=name;li.appendChild(b);
+  li.appendChild(document.createTextNode(kind==='sys'?' '+text:'：'+text));
+  const stick=ul.scrollTop+ul.clientHeight>=ul.scrollHeight-24;
+  ul.appendChild(li);while(ul.children.length>60)ul.firstChild.remove();
+  if(stick||ul.children.length<3)ul.scrollTop=ul.scrollHeight}
+/* 廣播：跟「誰拿到星星」同一種滑入通知（共用同一個排隊佇列） */
+function bcShow(name,text){
+  logAdd('chat',name,text);
+  const safe=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  starToastQueue.push('<b>'+safe(name)+'</b>　廣播：<span class="bcw">'+safe(text)+'</span>');
+  runStarToastQueue();beep(988,.15)}
+
+/* ---------- 煙火：大範圍、多種樣式、有火箭尾跡與爆炸聲 ---------- */
+const FW_COLORS=[[1,.3,.3],[1,.78,.2],[.3,.85,1],[.4,1,.5],[1,.48,.9],[1,.6,.24],[.66,.55,1],[1,1,1]];
+const FW_TYPES=['peony','peony','ring','willow','double'];
+const fwList=[],fwRockets=[],fwFlashes=[],fwLabels=[];
+let fwAC=null;
+function fwBoom(vol){
+  try{
+    fwAC=fwAC||new (window.AudioContext||window.webkitAudioContext)();const c=fwAC;if(c.state==='suspended')c.resume();
+    const t=c.currentTime,len=(c.sampleRate*.9)|0,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+    const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=380+Math.random()*260;
+    const g=c.createGain();g.gain.value=.38*vol;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);
+    const o=c.createOscillator(),og=c.createGain();o.frequency.setValueAtTime(95+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(34,t+.35);
+    og.gain.setValueAtTime(.4*vol,t);og.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(og);og.connect(c.destination);o.start(t);o.stop(t+.55)
+  }catch(e){}}
+function fwBlend(){return(typeof NK!=='undefined'&&NK>.35)?THREE.AdditiveBlending:THREE.NormalBlending}
+function fwBurst(c,k,col,type){
+  const N=type==='willow'?200:type==='ring'?150:280,T=4,col2=FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)];
+  const pos=new Float32Array(N*3),vel=new Float32Array(N*3),cl=new Float32Array(N*3);
+  const ax=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();
+  const bx=new THREE.Vector3().crossVectors(ax,new THREE.Vector3(0,1,0));if(bx.lengthSq()<.01)bx.set(1,0,0);bx.normalize();
+  const cx=new THREE.Vector3().crossVectors(ax,bx);
+  for(let i=0;i<N;i++){
+    let dx,dy,dz,sp,cc=col;
+    if(type==='ring'){const a=i/N*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);dx=bx.x*ca+cx.x*sa;dy=bx.y*ca+cx.y*sa;dz=bx.z*ca+cx.z*sa;sp=10+Math.random()*.5}
+    else{const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);dx=r*Math.cos(a);dy=u;dz=r*Math.sin(a);
+      sp=type==='willow'?7+Math.random()*3:9+Math.random()*3;
+      if(type==='double'&&i%2){sp*=.55;cc=col2}}
+    if(type==='willow')cc=[1,.8,.35];
+    sp*=k;pos[i*3]=c.x;pos[i*3+1]=c.y;pos[i*3+2]=c.z;
+    vel[i*3]=dx*sp;vel[i*3+1]=dy*sp;vel[i*3+2]=dz*sp;
+    cl[i*3]=cc[0];cl[i*3+1]=cc[1];cl[i*3+2]=cc[2]}
+  const gH=new THREE.BufferGeometry();gH.setAttribute('position',new THREE.BufferAttribute(pos,3));gH.setAttribute('color',new THREE.BufferAttribute(cl,3));
+  const tp=new Float32Array(N*T*3),tc=new Float32Array(N*T*3);
+  for(let i=0;i<N;i++)for(let j=0;j<T;j++){const o=(i*T+j)*3;tc[o]=cl[i*3];tc[o+1]=cl[i*3+1];tc[o+2]=cl[i*3+2]}
+  const gT=new THREE.BufferGeometry();gT.setAttribute('position',new THREE.BufferAttribute(tp,3));gT.setAttribute('color',new THREE.BufferAttribute(tc,3));
+  const bl=fwBlend();
+  const mH=new THREE.PointsMaterial({size:1.05*k,map:smokeTex,vertexColors:true,transparent:true,opacity:1,depthWrite:false,fog:false,blending:bl});
+  const mT=new THREE.PointsMaterial({size:.6*k,map:smokeTex,vertexColors:true,transparent:true,opacity:.55,depthWrite:false,fog:false,blending:bl});
+  const pH=new THREE.Points(gH,mH),pT=new THREE.Points(gT,mT);pH.frustumCulled=pT.frustumCulled=false;S.add(pT);S.add(pH);
+  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:new THREE.Color(col[0],col[1],col[2]),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+  fl.position.copy(c);fl.scale.set(9*k,9*k,1);S.add(fl);fwFlashes.push({sp:fl,t:0,k});
+  fwList.push({pH,pT,gH,gT,mH,mT,pos,vel,tp,N,T,k,t:0,life:type==='willow'?3.8:2.7,
+    drag:type==='willow'?1.7:1.05,grav:(type==='willow'?3.4:2.3)*k});
+  fwBoom(Math.min(1,.5+k*.3))}
+function fwRocket(to,k,col,type){
+  const n=8,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  const m=new THREE.PointsMaterial({size:.55*k,map:smokeTex,color:0xffe2a0,transparent:true,opacity:.95,depthWrite:false,fog:false,blending:fwBlend()});
+  const p=new THREE.Points(g,m);p.frustumCulled=false;S.add(p);
+  const from=new THREE.Vector3(to.x,.5,to.z);
+  fwRockets.push({p,g,m,from,to,n,k,col,type,t:0,dur:Math.min(1.4,.55+to.y*.028)})}
+function fwShow(name){
+  logAdd('sys',name,'放了煙火');
+  if(fwList.length+fwRockets.length>40)return; // 太多人同時放時略過，避免卡頓
+  const k=Math.min(1.6,Math.max(.6,dist/26)),fwd=new THREE.Vector3(),rt=new THREE.Vector3(),up=new THREE.Vector3();
+  cam.updateMatrixWorld();cam.matrixWorld.extractBasis(rt,up,fwd);fwd.negate(); // fwd=視線方向
+  const n=10+Math.floor(Math.random()*4);let at=0;
+  for(let i=0;i<n;i++){
+    at+=260+Math.random()*340;
+    const to=cam.position.clone().addScaledVector(fwd,dist*(.7+Math.random()*1.1)).addScaledVector(up,dist*(.12+Math.random()*.5)).addScaledVector(rt,(Math.random()-.5)*dist*1.4);
+    to.y=Math.max(to.y,9*k);
+    const col=FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)],type=FW_TYPES[Math.floor(Math.random()*FW_TYPES.length)];
+    setTimeout(()=>fwRocket(to,k,col,type),at)}
+  const c=cam.position.clone().addScaledVector(fwd,dist*.9).addScaledVector(up,dist*.38);c.y=Math.max(c.y,10*k);
+  const el=document.createElement('div');el.className='fwl';
+  el.innerHTML='<b></b> 放了煙火！';el.querySelector('b').textContent=name;document.body.appendChild(el);
+  fwLabels.push({el,pos:c,t:0,life:7.5})}
+let _fwT=performance.now();
+function fwTick(){
+  const now=performance.now(),dt=Math.min(.1,(now-_fwT)/1000);_fwT=now;
+  for(let i=fwRockets.length-1;i>=0;i--){
+    const r=fwRockets[i];r.t+=dt;const u=Math.min(1,r.t/r.dur),a=r.g.attributes.position.array;
+    for(let j=0;j<r.n;j++){const uj=Math.max(0,u-j*.03),e=1-(1-uj)*(1-uj);
+      a[j*3]=r.from.x+(r.to.x-r.from.x)*e;a[j*3+1]=r.from.y+(r.to.y-r.from.y)*e;a[j*3+2]=r.from.z+(r.to.z-r.from.z)*e}
+    r.g.attributes.position.needsUpdate=true;
+    if(u>=1){S.remove(r.p);r.g.dispose();r.m.dispose();fwRockets.splice(i,1);fwBurst(r.to,r.k,r.col,r.type)}}
+  for(let i=fwFlashes.length-1;i>=0;i--){
+    const f=fwFlashes[i];f.t+=dt;const q=f.t/.35;
+    if(q>=1){S.remove(f.sp);f.sp.material.dispose();fwFlashes.splice(i,1);continue}
+    f.sp.material.opacity=.9*(1-q);const sc=f.k*(9+q*6);f.sp.scale.set(sc,sc,1)}
+  for(let i=fwList.length-1;i>=0;i--){
+    const f=fwList[i];f.t+=dt;
+    if(f.t>=f.life){S.remove(f.pH);S.remove(f.pT);f.gH.dispose();f.gT.dispose();f.mH.dispose();f.mT.dispose();fwList.splice(i,1);continue}
+    const a=f.pos,v=f.vel,tp=f.tp,drag=Math.exp(-f.drag*dt),N=f.N,T=f.T;
+    for(let j=0;j<N;j++){
+      const x=j*3;v[x]*=drag;v[x+1]=v[x+1]*drag-f.grav*dt;v[x+2]*=drag;
+      a[x]+=v[x]*dt;a[x+1]+=v[x+1]*dt;a[x+2]+=v[x+2]*dt;
+      for(let m=0;m<T;m++){const o=(j*T+m)*3,s=(m+1)*.05;tp[o]=a[x]-v[x]*s;tp[o+1]=a[x+1]-v[x+1]*s;tp[o+2]=a[x+2]-v[x+2]*s}}
+    f.gH.attributes.position.needsUpdate=true;f.gT.attributes.position.needsUpdate=true;
+    const q=f.t/f.life,fade=Math.max(0,1-q*q*q),tw=q>.55?.7+Math.random()*.3:1;
+    f.mH.opacity=fade*tw;f.mT.opacity=.55*fade*tw;f.mH.size=1.05*f.k*(1-q*.45)}
+  for(let i=fwLabels.length-1;i>=0;i--){
+    const L=fwLabels[i];L.t+=dt;
+    if(L.t>=L.life){L.el.remove();fwLabels.splice(i,1);continue}
+    V.copy(L.pos).project(cam);
+    const x=Math.min(.92,Math.max(.08,V.z>1?.5:V.x*.5+.5)),y=Math.min(.92,Math.max(.14,V.z>1?.2:-V.y*.5+.5));
+    L.el.style.transform='translate(-50%,-50%) translate('+(x*innerWidth)+'px,'+((y)*innerHeight)+'px)';
+    L.el.style.opacity=Math.min(1,L.t*3,(L.life-L.t)*2)}}
+(function(){const _pt=window._peerTick;window._peerTick=()=>{if(_pt)_pt();fwTick()}})();
+
+/* 滑鼠游標：滑過島嶼 / 熱氣球顯示可點擊游標，拖曳時顯示抓取游標 */
+(function(){
+  let busy=0;
+  cv.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||busy||e.buttons)return;
+    const cx=e.clientX,cy=e.clientY;busy=requestAnimationFrame(()=>{busy=0;
+      try{rc.setFromCamera({x:cx/innerWidth*2-1,y:-(cy/innerHeight)*2+1},cam);cv.classList.toggle('hov',!!rc.intersectObjects(hit)[0])}catch(_){}})});
+  cv.addEventListener('pointerleave',()=>cv.classList.remove('hov'));
+  cv.addEventListener('pointerdown',()=>{cv.classList.add('drag');cv.classList.remove('hov')});
+  const up=()=>cv.classList.remove('drag');
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+})();
+
 boot();
 </script>
 
