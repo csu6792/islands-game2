@@ -1,1 +1,1 @@
-# islands-game2
+# islands-game
